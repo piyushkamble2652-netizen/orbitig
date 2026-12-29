@@ -1,0 +1,490 @@
+/* ============================================================================
+ * OrbitIG — Curated 3-Voice (+ Technical Mono) Editorial Typographic System
+ * Loaded AFTER global.css so optical sizing, scale hierarchy, and dual-theme
+ * ink calibration govern every workspace cleanly across:
+ *   1. Dark Cosmic Observatory (velvet indigo-obsidian glass)
+ *   2. Light Luminous Prism (airy pearl glass with cerulean/lavender/peach aura)
+ *
+ * Font Architecture:
+ *   - Display (--font-display):  Bricolage Grotesque (variable opsz 12..96)
+ *     Sculptural neo-grotesque with optical sizing — crisp ink-traps at 54px
+ *     hero numerals and effortless aperture legibility at 16px–21px titles.
+ *   - Editorial (--font-serif):  Fraunces (variable italic & roman, opsz 9..144)
+ *     Expressive soft-serif italic accent for hooks, brand propositions, and
+ *     editorial quotes; calibrated optical weights prevent dark-mode halation.
+ *   - UI Body (--font-sans):     Plus Jakarta Sans (variable roman & true italic)
+ *     Warm humanist clarity for calm body prose, forms, and teleprompter copy.
+ *   - Technical (--font-mono):   JetBrains Mono (400 / 500 / 600)
+ *     Precision kickers, orbital indices, badges, and tabular KPI alignment.
+ * ============================================================================ */
+
+:root {
+  /* --------------------------------------------------------------------------
+   * Curated Font Families
+   * -------------------------------------------------------------------------- */
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* --------------------------------------------------------------------------
+   * Dramatic Fluid Scale Hierarchy
+   * -------------------------------------------------------------------------- */
+  --type-hero-numeral: clamp(2.5rem, 4.2vw, 3.45rem);
+  --type-sub-numeral: clamp(1.625rem, 2.6vw, 2.15rem);
+  --type-score-giant: clamp(2.15rem, 3vw, 2.65rem);
+  --type-headline: clamp(1.45rem, 2.2vw, 1.95rem);
+  --type-subheadline: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --type-quote: clamp(1.1875rem, 1.95vw, 1.45rem);
+  --type-quote-lg: clamp(1.375rem, 2.35vw, 1.75rem);
+  --type-quote-card: clamp(1.0625rem, 1.3vw, 1.2rem);
+  --type-body: 0.875rem;
+  --type-caption: 0.78125rem;
+  --type-kicker: 0.65625rem;
+
+  /* --------------------------------------------------------------------------
+   * Dark Cosmic Observatory — Optical Weight & Contrast Hierarchy
+   * Lighter optical weights prevent light-on-dark stroke bloom over obsidian.
+   * -------------------------------------------------------------------------- */
+  --type-weight-hero: 760;
+  --type-weight-heading: 700;
+  --type-weight-subhead: 650;
+  --type-weight-serif: 380;
+
+  --text-primary: #f5f7ff;
+  --text-editorial-accent: #f6efe4;
+  --text-secondary: #aeb8d6;
+  --text-muted: #7f8aae;
+  --text-quiet: #677296;
+}
+
+/* ----------------------------------------------------------------------------
+ * Light Luminous Prism — Optical Weight & Contrast Hierarchy
+ * Slightly deeper weights + WCAG AA muted slate preserve velvet clarity on pearl.
+ * ---------------------------------------------------------------------------- */
+:root[data-theme='light'],
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  --type-weight-hero: 790;
+  --type-weight-heading: 720;
+  --type-weight-subhead: 670;
+  --type-weight-serif: 420;
+
+  --text-primary: #0d1020;
+  --text-editorial-accent: #1d172c;
+  --text-secondary: #434b68;
+  --text-muted: #636d8d;
+  --text-quiet: #737d9c;
+}
+
+/* ============================================================================
+ * Base Document & Rendering Precision
+ * ============================================================================ */
+
+html {
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  font-kerning: normal;
+  color: var(--text-primary);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 28%, transparent);
+  color: var(--text-primary);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: var(--type-weight-heading);
+  letter-spacing: -0.026em;
+  line-height: 1.18;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+p {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ============================================================================
+ * Voice 1 — Architectural Display & Focal Numerals (Bricolage Grotesque)
+ * ============================================================================ */
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.ux-hero-numeral {
+  font-family: var(--font-display);
+  font-size: var(--type-hero-numeral);
+  font-weight: var(--type-weight-hero);
+  font-optical-sizing: auto;
+  letter-spacing: -0.04em;
+  line-height: 1.0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.ux-sub-numeral {
+  font-family: var(--font-display);
+  font-size: var(--type-sub-numeral);
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.032em;
+  line-height: 1.06;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+
+.ux-score-giant {
+  font-family: var(--font-display);
+  font-size: var(--type-score-giant);
+  font-weight: var(--type-weight-hero);
+  font-optical-sizing: auto;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ux-headline {
+  font-family: var(--font-display);
+  font-size: var(--type-headline);
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.ux-subheadline {
+  font-family: var(--font-display);
+  font-size: var(--type-subheadline);
+  font-weight: var(--type-weight-subhead);
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  line-height: 1.24;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.workspace-header__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.55vw, 1.375rem);
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.026em;
+  line-height: 1.14;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.ui-card__title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: var(--type-weight-subhead);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.ui-dialog__title {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.ui-empty-state__title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  line-height: 1.25;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.brand-mark__wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-optical-sizing: auto;
+  letter-spacing: 0.045em;
+}
+
+.ux-stage-pill__count {
+  font-family: var(--font-display);
+  font-weight: var(--type-weight-heading);
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+
+/* ============================================================================
+ * Voice 2 — Expressive Editorial Serif (Fraunces Italic, Optical Sized)
+ * Warm editorial contrast for hooks, quotes, and brand value propositions.
+ * ============================================================================ */
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+.ux-serif-accent,
+.font-editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--type-weight-serif);
+  font-optical-sizing: auto;
+  font-size: 1.28em;
+  line-height: 1.36;
+  letter-spacing: -0.004em;
+  color: var(--text-editorial-accent);
+  text-wrap: pretty;
+}
+
+/* Keep inline serif emphasis balanced when nested inside display headlines */
+.ux-headline .ux-serif-accent,
+.ux-headline .font-editorial,
+h1 .ux-serif-accent,
+h2 .ux-serif-accent {
+  font-size: 1.06em;
+  line-height: 1.12;
+}
+
+.ux-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--type-weight-serif);
+  font-optical-sizing: auto;
+  font-size: var(--type-quote);
+  line-height: 1.38;
+  letter-spacing: -0.006em;
+  color: var(--text-editorial-accent);
+  text-wrap: pretty;
+}
+
+.ux-quote--lg {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--type-weight-serif);
+  font-optical-sizing: auto;
+  font-size: var(--type-quote-lg);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-editorial-accent);
+  text-wrap: balance;
+}
+
+.ux-quote--card {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--type-weight-serif);
+  font-optical-sizing: auto;
+  font-size: var(--type-quote-card);
+  line-height: 1.42;
+  letter-spacing: -0.004em;
+  color: var(--text-editorial-accent);
+  text-wrap: pretty;
+}
+
+.workspace-header__editorial-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--type-weight-serif);
+  font-optical-sizing: auto;
+  font-size: 0.96875rem;
+  line-height: 1.24;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+/* ============================================================================
+ * Voice 3 — Humanist UI Body & Quiet Metadata (Plus Jakarta Sans)
+ * Clear separation between focal copy and quiet secondary context.
+ * ============================================================================ */
+
+.ui-card__subtitle,
+.ui-dialog__subtitle,
+.ui-empty-state__desc {
+  font-family: var(--font-sans);
+  line-height: 1.56;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.ux-meta-quiet,
+.ux-stat-ribbon__hint,
+.ux-sub-ribbon__hint {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.ux-teleprompter-textarea {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.78;
+  letter-spacing: -0.004em;
+  color: var(--text-primary);
+}
+
+.ux-layer-tab,
+.ui-tab,
+.ui-btn {
+  font-family: var(--font-sans);
+  letter-spacing: -0.008em;
+}
+
+/* ============================================================================
+ * Technical Precision Voice — Kickers, Labels & Tabular Metrics (JetBrains Mono)
+ * ============================================================================ */
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ux-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--type-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--branch-accent, var(--accent-primary));
+}
+
+.ux-kicker--muted {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.workspace-header__eyebrow,
+.editorial-index {
+  font-family: var(--font-mono);
+  font-size: var(--type-kicker);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ux-focal-stat__label,
+.ux-stat-ribbon__label,
+.ux-sub-ribbon__label,
+.ux-stage-pill__label,
+.ui-metric-tile__top {
+  font-family: var(--font-mono);
+  font-size: var(--type-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ux-stat-ribbon__value,
+.ux-sub-ribbon__value {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+
+.ui-metric-tile__value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+
+.ui-label {
+  font-family: var(--font-mono);
+  font-size: var(--type-kicker);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Crisp tabular numeric alignment across tables, badges, KPIs, and counts */
+.tabular-nums,
+.ui-badge,
+.ux-layer-tab__count,
+.data-table td,
+.ui-metric-tile__delta--positive,
+.ui-metric-tile__delta--negative {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.data-table {
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  line-height: 1.48;
+}
+
+.data-table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--type-kicker);
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.data-table tbody th {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+.data-table td {
+  color: var(--text-secondary);
+}
+
+.data-table tbody tr:hover td {
+  color: var(--text-primary);
+}
+
+.ui-badge {
+  letter-spacing: 0.015em;
+}

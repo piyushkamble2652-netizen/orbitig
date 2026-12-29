@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+data/
+data/*.sqlite*
+.env
+.env.*
+.dev.vars
+*.log

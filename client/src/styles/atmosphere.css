@@ -1,0 +1,1026 @@
+/* ============================================================================
+ * OrbitIG — Multi-Layer Atmosphere, Surface Craft & Color Storytelling
+ * Dual Signature Themes:
+ *   1. Dark Mode  — Cosmic Observatory (velvet indigo-obsidian, starlight frost)
+ *   2. Light Mode — Luminous Prism (airy pearl #F7F8FC + cerulean / lavender /
+ *                   rose-peach atmospheric aura, charcoal-indigo ink)
+ *
+ * Strictly owns light, material elevation, borders, spacing rhythm, motion,
+ * and semantic color restraint across the 3-Layer UI architecture.
+ * Typography scale & font families are owned separately by typography.css.
+ * ============================================================================ */
+
+:root {
+  /* Calm 3-Layer Vertical Rhythm (28px–36px between structural layers) */
+  --space-layer: 32px;
+  --space-section: 22px;
+  --space-card: 24px;
+  --space-hero-y: 28px;
+  --space-hero-x: 32px;
+
+  /* Fallback accent ink outside .workspace-sheet (planet-scoped override lives on .workspace-sheet) */
+  --branch-accent-ink: color-mix(in srgb, #ec4899 82%, #ffffff 18%);
+
+  /* Dark Mode — Cosmic Observatory Atmospheric Backdrop & Layered Materials */
+  --bg-canvas: #05060e;
+  --atmosphere-bg:
+    radial-gradient(66% 52% at 14% 10%, rgba(114, 92, 248, 0.14), transparent 72%),
+    radial-gradient(54% 46% at 88% 16%, rgba(236, 72, 153, 0.105), transparent 70%),
+    radial-gradient(58% 44% at 52% 98%, rgba(245, 166, 35, 0.075), transparent 72%),
+    radial-gradient(48% 48% at 50% 46%, rgba(42, 68, 178, 0.09), transparent 74%);
+
+  --workspace-scrim: radial-gradient(
+    ellipse 84% 80% at 50% 48%,
+    rgba(4, 6, 14, 0.36) 0%,
+    rgba(4, 6, 14, 0.58) 100%
+  );
+
+  /* Refined Low-Noise Hairlines (eliminating harsh busy box outlines) */
+  --atmo-hairline-faint: rgba(255, 255, 255, 0.045);
+  --atmo-hairline: rgba(255, 255, 255, 0.072);
+  --atmo-hairline-hover: rgba(255, 255, 255, 0.145);
+  --atmo-specular-edge: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --atmo-specular-soft: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+
+  /* 3-Layer Elevation Surfaces (Dark Obsidian) */
+  --atmo-sheet-bg: rgba(8, 10, 21, 0.84);
+  --atmo-sheet-border: rgba(255, 255, 255, 0.09);
+  --atmo-sheet-shadow:
+    0 34px 96px -14px rgba(1, 2, 10, 0.82),
+    0 8px 28px rgba(1, 2, 10, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+
+  --atmo-hero-bg: rgba(15, 19, 37, 0.78);
+  --atmo-hero-border: rgba(255, 255, 255, 0.11);
+  --atmo-hero-shadow:
+    0 20px 52px -14px rgba(1, 3, 12, 0.62),
+    0 4px 14px rgba(1, 3, 12, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+
+  --atmo-card-bg: rgba(14, 18, 35, 0.52);
+  --atmo-card-bg-hover: rgba(18, 23, 44, 0.66);
+  --atmo-card-shadow:
+    0 6px 22px -8px rgba(1, 3, 12, 0.42),
+    var(--atmo-specular-soft);
+  --atmo-card-shadow-hover:
+    0 18px 42px -12px rgba(1, 3, 14, 0.58),
+    0 4px 12px rgba(1, 3, 12, 0.28),
+    var(--atmo-specular-edge);
+
+  /* Layer 3 Recessed Quiet Context Surfaces */
+  --atmo-recessed-bg: rgba(6, 8, 19, 0.38);
+  --atmo-recessed-inline: rgba(5, 7, 17, 0.28);
+  --atmo-tabs-track: rgba(6, 8, 19, 0.52);
+  --atmo-tab-active-bg: rgba(24, 30, 56, 0.92);
+
+  /* Layer 3 Focused Modal Glass */
+  --atmo-dialog-bg: rgba(11, 14, 29, 0.91);
+  --atmo-dialog-border: rgba(255, 255, 255, 0.12);
+  --atmo-dialog-backdrop: rgba(3, 4, 11, 0.72);
+  --atmo-dialog-shadow:
+    0 36px 104px -12px rgba(0, 1, 8, 0.86),
+    0 8px 28px rgba(0, 1, 8, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Disciplined Semantic Signal Palette (Dark — Emerald / Warm Gold / Coral-Rose) */
+  --atmo-signal-emerald-bg: rgba(16, 185, 129, 0.11);
+  --atmo-signal-emerald-border: rgba(52, 211, 153, 0.2);
+  --atmo-signal-emerald-ink: #5eead4;
+
+  --atmo-signal-gold-bg: rgba(245, 158, 11, 0.12);
+  --atmo-signal-gold-border: rgba(251, 191, 36, 0.24);
+  --atmo-signal-gold-ink: #fcd34d;
+
+  --atmo-signal-coral-bg: rgba(244, 63, 94, 0.11);
+  --atmo-signal-coral-border: rgba(251, 113, 133, 0.22);
+  --atmo-signal-coral-ink: #fda4af;
+
+  --atmo-signal-neutral-bg: rgba(255, 255, 255, 0.045);
+  --atmo-signal-neutral-border: rgba(255, 255, 255, 0.068);
+  --atmo-signal-neutral-ink: #a5b0cf;
+
+  /* Hook Spotlight Warm Gold Studio Surface */
+  --atmo-hook-bg:
+    radial-gradient(64% 120% at 6% 0%, rgba(251, 191, 36, 0.12), transparent 68%),
+    rgba(22, 20, 34, 0.68);
+  --atmo-hook-border: rgba(251, 191, 36, 0.24);
+
+  /* Motion Curves */
+  --atmo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --atmo-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================================
+ * Light Mode — Luminous Prism
+ * Airy Pearl #F7F8FC + Dreamy Cerulean / Lavender / Rose-Peach Atmospheric Aura
+ * Crisp Charcoal-Indigo Ink + Soft Diffused Gallery Shadows (WCAG AA/AAA)
+ * ============================================================================ */
+
+:root[data-theme='light'],
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  /* Fallback light accent ink outside .workspace-sheet (planet-scoped override lives on .workspace-sheet) */
+  --branch-accent-ink: color-mix(in srgb, #db2777 52%, #0e101f 48%);
+
+  --bg-canvas: #f7f8fc;
+  --atmosphere-bg:
+    radial-gradient(64% 54% at 10% 8%, rgba(147, 197, 253, 0.34), transparent 72%),
+    radial-gradient(56% 52% at 90% 12%, rgba(196, 181, 253, 0.32), transparent 70%),
+    radial-gradient(58% 48% at 54% 96%, rgba(253, 186, 174, 0.28), transparent 72%),
+    radial-gradient(46% 44% at 24% 74%, rgba(224, 231, 255, 0.38), transparent 70%);
+
+  --workspace-scrim: radial-gradient(
+    ellipse 84% 80% at 50% 48%,
+    rgba(247, 248, 252, 0.16) 0%,
+    rgba(232, 237, 252, 0.42) 100%
+  );
+
+  /* Quiet Indigo-Graphite Hairlines */
+  --atmo-hairline-faint: rgba(15, 23, 42, 0.045);
+  --atmo-hairline: rgba(15, 23, 42, 0.072);
+  --atmo-hairline-hover: rgba(15, 23, 42, 0.145);
+  --atmo-specular-edge: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --atmo-specular-soft: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  /* 3-Layer Elevation Surfaces (Pearl Milky Frosted Glass) */
+  --atmo-sheet-bg: rgba(250, 251, 255, 0.87);
+  --atmo-sheet-border: rgba(15, 23, 42, 0.085);
+  --atmo-sheet-shadow:
+    0 32px 88px -14px rgba(20, 28, 64, 0.145),
+    0 6px 20px rgba(20, 28, 64, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  --atmo-hero-bg: rgba(255, 255, 255, 0.92);
+  --atmo-hero-border: rgba(15, 23, 42, 0.09);
+  --atmo-hero-shadow:
+    0 18px 46px -12px rgba(22, 32, 70, 0.09),
+    0 3px 10px rgba(22, 32, 70, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+
+  --atmo-card-bg: rgba(255, 255, 255, 0.78);
+  --atmo-card-bg-hover: rgba(255, 255, 255, 0.92);
+  --atmo-card-shadow:
+    0 4px 16px -4px rgba(20, 30, 68, 0.055),
+    0 1px 2px rgba(20, 30, 68, 0.025),
+    var(--atmo-specular-soft);
+  --atmo-card-shadow-hover:
+    0 16px 38px -10px rgba(20, 30, 68, 0.11),
+    0 3px 8px rgba(20, 30, 68, 0.04),
+    var(--atmo-specular-edge);
+
+  /* Layer 3 Recessed Pearlescent Strips */
+  --atmo-recessed-bg: rgba(235, 239, 252, 0.58);
+  --atmo-recessed-inline: rgba(236, 240, 252, 0.52);
+  --atmo-tabs-track: rgba(231, 236, 250, 0.68);
+  --atmo-tab-active-bg: rgba(255, 255, 255, 0.96);
+
+  /* Layer 3 Focused Modal Glass (Light Luminous Frost) */
+  --atmo-dialog-bg: rgba(252, 253, 255, 0.93);
+  --atmo-dialog-border: rgba(15, 23, 42, 0.1);
+  --atmo-dialog-backdrop: rgba(15, 22, 46, 0.28);
+  --atmo-dialog-shadow:
+    0 32px 92px -12px rgba(18, 26, 62, 0.22),
+    0 6px 20px rgba(18, 26, 62, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+
+  /* Disciplined Semantic Signal Palette (Light — High-Contrast Editorial Inks) */
+  --atmo-signal-emerald-bg: rgba(5, 150, 105, 0.09);
+  --atmo-signal-emerald-border: rgba(5, 150, 105, 0.2);
+  --atmo-signal-emerald-ink: #046c4e;
+
+  --atmo-signal-gold-bg: rgba(217, 119, 6, 0.095);
+  --atmo-signal-gold-border: rgba(217, 119, 6, 0.22);
+  --atmo-signal-gold-ink: #92400e;
+
+  --atmo-signal-coral-bg: rgba(225, 29, 72, 0.085);
+  --atmo-signal-coral-border: rgba(225, 29, 72, 0.2);
+  --atmo-signal-coral-ink: #9f1239;
+
+  --atmo-signal-neutral-bg: rgba(15, 23, 42, 0.045);
+  --atmo-signal-neutral-border: rgba(15, 23, 42, 0.075);
+  --atmo-signal-neutral-ink: #47506e;
+
+  /* Hook Spotlight Warm Champagne Surface */
+  --atmo-hook-bg:
+    radial-gradient(64% 120% at 6% 0%, rgba(245, 158, 11, 0.11), transparent 68%),
+    rgba(255, 251, 245, 0.92);
+  --atmo-hook-border: rgba(217, 119, 6, 0.24);
+}
+
+/* ============================================================================
+ * Architectural Stage, Floating Chrome & Workspace Sheet Atmosphere
+ * ============================================================================ */
+
+.topbar-pill {
+  background: rgba(12, 15, 30, 0.76);
+  border-color: var(--atmo-hairline);
+  transition:
+    border-color 220ms var(--atmo-ease),
+    box-shadow 260ms var(--atmo-ease);
+}
+
+.topbar-pill:hover {
+  border-color: var(--atmo-hairline-hover);
+}
+
+/* Instant Light-Mode TopBar repaint — zero background transition stall over WebGL backdrop-filter */
+:root[data-theme='light'] .topbar-pill,
+:root:has(> head > meta[name='color-scheme'][content='light']) .topbar-pill {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow:
+    0 12px 34px rgba(14, 16, 31, 0.09),
+    0 2px 8px rgba(14, 16, 31, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.workspace-sheet {
+  /* Evaluate planet-scoped custom properties here where inline --branch-accent is set */
+  --branch-accent-ink: color-mix(in srgb, var(--branch-accent, #ec4899) 82%, #ffffff 18%);
+  --atmo-hero-border: color-mix(in srgb, var(--branch-accent, #ec4899) 18%, rgba(255, 255, 255, 0.095));
+  background: var(--atmo-sheet-bg);
+  border-color: var(--atmo-sheet-border);
+  box-shadow: var(--atmo-sheet-shadow);
+}
+
+:root[data-theme='light'] .workspace-sheet,
+:root:has(> head > meta[name='color-scheme'][content='light']) .workspace-sheet {
+  /* Ink-safe darkened planet accent so all 8 planets (incl. yellow/amber/cyan) pass WCAG AA on pearl */
+  --branch-accent-ink: color-mix(in srgb, var(--branch-accent, #db2777) 52%, #0e101f 48%);
+  --atmo-hero-border: color-mix(in srgb, var(--branch-accent, #db2777) 18%, rgba(15, 23, 42, 0.08));
+  background:
+    radial-gradient(54% 40% at 8% 0%, rgba(147, 197, 253, 0.14), transparent 70%),
+    radial-gradient(48% 36% at 94% 4%, rgba(196, 181, 253, 0.14), transparent 70%),
+    radial-gradient(44% 34% at 64% 100%, rgba(253, 186, 174, 0.12), transparent 72%),
+    var(--atmo-sheet-bg);
+}
+
+/* Razor-clean 1px luminous top specular filament on Workspace Sheet */
+.workspace-sheet::before {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 48%, rgba(255, 255, 255, 0.45)) 32%,
+    rgba(255, 255, 255, 0.55) 50%,
+    color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 48%, rgba(255, 255, 255, 0.45)) 68%,
+    transparent 96%
+  );
+  opacity: 0.72;
+}
+
+.workspace-header {
+  padding: 18px 32px 16px;
+  border-bottom: 1px solid var(--atmo-hairline-faint);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 5%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+.workspace-header__planet-dot {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 55%, transparent);
+}
+
+.workspace-scroll {
+  padding: 32px 40px 56px;
+}
+
+.workspace-inner,
+.ux-stack {
+  gap: var(--space-layer);
+}
+
+.ux-section {
+  gap: var(--space-section);
+}
+
+.sidebar-nav {
+  border-color: var(--atmo-hairline);
+  background: var(--atmo-sheet-bg);
+}
+
+.sidebar-nav__account {
+  background: var(--atmo-recessed-bg);
+  border-color: var(--atmo-hairline-faint);
+}
+
+.planet-switcher__trigger,
+.account-switcher__btn,
+.status-cluster,
+.topbar-icon-btn {
+  border-color: var(--atmo-hairline);
+}
+
+.account-switcher__btn,
+.topbar-icon-btn {
+  transition:
+    border-color 180ms var(--atmo-ease),
+    color 180ms var(--atmo-ease),
+    box-shadow 180ms var(--atmo-ease),
+    transform 180ms var(--atmo-ease);
+}
+
+.brand-mark,
+.status-cluster__btn {
+  transition:
+    color 180ms var(--atmo-ease),
+    transform 180ms var(--atmo-ease);
+}
+
+:root[data-theme='light'] .account-switcher__btn,
+:root[data-theme='light'] .topbar-icon-btn,
+:root[data-theme='light'] .status-cluster,
+:root[data-theme='light'] .brand-mark__live,
+:root:has(> head > meta[name='color-scheme'][content='light']) .account-switcher__btn,
+:root:has(> head > meta[name='color-scheme'][content='light']) .topbar-icon-btn,
+:root:has(> head > meta[name='color-scheme'][content='light']) .status-cluster,
+:root:has(> head > meta[name='color-scheme'][content='light']) .brand-mark__live {
+  background: rgba(238, 241, 252, 0.84);
+  border-color: rgba(15, 23, 42, 0.085);
+}
+
+:root[data-theme='light'] .account-switcher__btn:hover,
+:root[data-theme='light'] .topbar-icon-btn:hover,
+:root:has(> head > meta[name='color-scheme'][content='light']) .account-switcher__btn:hover,
+:root:has(> head > meta[name='color-scheme'][content='light']) .topbar-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.15);
+}
+
+:root[data-theme='light'] .topbar-pill .ui-tabs,
+:root:has(> head > meta[name='color-scheme'][content='light']) .topbar-pill .ui-tabs {
+  background: rgba(231, 236, 250, 0.82);
+  border-color: rgba(15, 23, 42, 0.07);
+}
+
+:root[data-theme='light'] .ui-tab--active,
+:root[data-theme='light'] .ui-tab[aria-selected='true'],
+:root:has(> head > meta[name='color-scheme'][content='light']) .ui-tab--active,
+:root:has(> head > meta[name='color-scheme'][content='light']) .ui-tab[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.09);
+  color: var(--text-primary);
+}
+
+.planet-switcher__menu,
+.account-switcher__menu {
+  background: var(--atmo-dialog-bg);
+  border-color: var(--atmo-dialog-border);
+  box-shadow: var(--atmo-dialog-shadow);
+}
+
+/* ============================================================================
+ * LAYER 1 — Hero Spotlight (.ux-hero)
+ * Architectural focus panel: radial planet-accent wash, razor top specular
+ * hairline, generous padding (28px 32px), soft depth shadow, calm contrast.
+ * ============================================================================ */
+
+.ux-hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-hero-y) var(--space-hero-x);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      68% 120% at 8% -8%,
+      color-mix(in srgb, var(--branch-accent, #ec4899) 12%, transparent) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      52% 95% at 96% 104%,
+      color-mix(in srgb, var(--branch-accent, #ec4899) 4.5%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--atmo-hero-bg);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--atmo-hero-border);
+  box-shadow: var(--atmo-hero-shadow);
+  gap: 22px;
+}
+
+:root[data-theme='light'] .ux-hero {
+  background:
+    radial-gradient(
+      66% 118% at 6% -10%,
+      color-mix(in srgb, var(--branch-accent, #db2777) 10%, transparent) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      56% 96% at 94% 106%,
+      rgba(196, 181, 253, 0.14) 0%,
+      rgba(253, 186, 174, 0.08) 42%,
+      transparent 72%
+    ),
+    var(--atmo-hero-bg);
+}
+
+/* Razor-clean 1px top specular catchlight */
+.ux-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 2%,
+    color-mix(in srgb, var(--branch-accent, #ec4899) 55%, rgba(255, 255, 255, 0.72)) 24%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 92%
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .ux-hero::before {
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    color-mix(in srgb, var(--branch-accent, #db2777) 36%, #ffffff) 26%,
+    rgba(255, 255, 255, 0.96) 52%,
+    transparent 94%
+  );
+  opacity: 0.95;
+}
+
+/* Ink-safe planet kicker across all 8 planets in both themes */
+.ux-kicker {
+  color: var(--branch-accent-ink);
+}
+
+.ux-kicker--muted {
+  color: var(--text-muted);
+}
+
+/* Script Studio Hook Spotlight — Warm Gold Architectural Inset */
+.ux-hook-spotlight {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--atmo-hook-bg);
+  border: 1px solid var(--atmo-hook-border);
+  box-shadow: var(--atmo-card-shadow);
+}
+
+.ux-hook-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(251, 191, 36, 0.55) 28%,
+    transparent 86%
+  );
+  pointer-events: none;
+}
+
+/* ============================================================================
+ * LAYER 2 — Primary Workspace Surfaces
+ * (.ux-layer-tabs, .ux-card, .ui-card, .ux-command-bar, .data-table)
+ * Quiet low-noise hairlines, smooth active pill glow, gentle hover lift (-2px).
+ * ============================================================================ */
+
+/* Segmented Pill Tab Track */
+.ux-layer-tabs,
+.ui-tabs {
+  background: var(--atmo-tabs-track);
+  border: 1px solid var(--atmo-hairline-faint);
+  box-shadow: inset 0 1px 2px rgba(2, 4, 14, 0.14);
+}
+
+:root[data-theme='light'] .ux-layer-tabs,
+:root[data-theme='light'] .ui-tabs {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.055);
+}
+
+.ux-layer-tab,
+.ui-tab {
+  transition:
+    color 180ms var(--atmo-ease),
+    border-color 200ms var(--atmo-ease),
+    box-shadow 240ms var(--atmo-ease);
+}
+
+.ux-layer-tab--active,
+.ux-layer-tab[aria-selected='true'] {
+  background: var(--atmo-tab-active-bg);
+  border-color: color-mix(in srgb, var(--branch-accent, #ec4899) 28%, var(--atmo-hairline));
+  color: var(--text-primary);
+  box-shadow:
+    0 4px 14px -4px color-mix(in srgb, var(--branch-accent, #ec4899) 26%, transparent),
+    0 2px 6px rgba(2, 4, 14, 0.18),
+    var(--atmo-specular-edge);
+}
+
+:root[data-theme='light'] .ux-layer-tab--active,
+:root[data-theme='light'] .ux-layer-tab[aria-selected='true'] {
+  box-shadow:
+    0 4px 16px -4px color-mix(in srgb, var(--branch-accent, #db2777) 20%, transparent),
+    0 2px 6px rgba(15, 23, 42, 0.065),
+    var(--atmo-specular-edge);
+}
+
+.ux-layer-tab__count {
+  background: var(--atmo-signal-neutral-bg);
+  color: var(--text-muted);
+}
+
+.ux-layer-tab--active .ux-layer-tab__count,
+.ux-layer-tab[aria-selected='true'] .ux-layer-tab__count {
+  background: color-mix(in srgb, var(--branch-accent, #ec4899) 14%, transparent);
+  color: var(--branch-accent-ink);
+}
+
+/* Quiet Editorial Cards (.ux-card & .ui-card) */
+.ux-card,
+.ui-card {
+  background: var(--atmo-card-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--atmo-hairline);
+  box-shadow: var(--atmo-card-shadow);
+  transition:
+    border-color 220ms var(--atmo-ease),
+    box-shadow 280ms var(--atmo-ease),
+    transform 280ms var(--atmo-ease);
+}
+
+.ux-card {
+  padding: var(--space-card);
+}
+
+.ux-card--interactive:hover,
+.ui-card--interactive:hover {
+  background: var(--atmo-card-bg-hover);
+  border-color: var(--atmo-hairline-hover);
+  box-shadow: var(--atmo-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* Restrained Accent Card — replaces rainbow 3-stop gradients with planet whisper */
+.ux-card--accent,
+.ui-card--accent {
+  background:
+    radial-gradient(
+      62% 110% at 6% 0%,
+      color-mix(in srgb, var(--card-accent, var(--branch-accent, #ec4899)) 9%, transparent) 0%,
+      transparent 68%
+    ),
+    var(--atmo-card-bg);
+  border-color: color-mix(
+    in srgb,
+    var(--card-accent, var(--branch-accent, #ec4899)) 22%,
+    var(--atmo-hairline)
+  );
+  box-shadow: var(--atmo-card-shadow);
+}
+
+.ui-card__header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--atmo-hairline-faint);
+}
+
+.ui-card__body--md {
+  padding: 22px 24px;
+}
+
+.ux-card__footer {
+  border-top: 1px solid var(--atmo-hairline-faint);
+}
+
+.ux-divider {
+  background: var(--atmo-hairline-faint);
+}
+
+/* Restrained Metric Tile fallback (eliminates neon corner blobs & heavy bars) */
+.ui-metric-tile {
+  background: var(--atmo-card-bg);
+  border: 1px solid var(--atmo-hairline);
+  box-shadow: var(--atmo-card-shadow);
+}
+
+.ui-metric-tile::before {
+  height: 1px;
+  opacity: 0.6;
+}
+
+.ui-metric-tile::after {
+  opacity: 0.35;
+}
+
+.ui-metric-tile:hover {
+  border-color: var(--atmo-hairline-hover);
+  box-shadow: var(--atmo-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* Calm Command Bar & Quiet Filter Chips */
+.ux-command-bar {
+  background: var(--atmo-recessed-bg);
+  border: 1px solid var(--atmo-hairline);
+  box-shadow: inset 0 1px 2px rgba(2, 4, 14, 0.14);
+  transition:
+    border-color 200ms var(--atmo-ease),
+    box-shadow 220ms var(--atmo-ease);
+}
+
+:root[data-theme='light'] .ux-command-bar {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 2px 10px -2px rgba(20, 30, 68, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.ux-command-bar:focus-within {
+  border-color: color-mix(in srgb, var(--branch-accent, #ec4899) 48%, var(--atmo-hairline-hover));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--branch-accent, #ec4899) 14%, transparent);
+}
+
+.ux-chip {
+  border-color: var(--atmo-hairline);
+  background: transparent;
+}
+
+.ux-chip:hover {
+  border-color: var(--atmo-hairline-hover);
+  background: var(--atmo-signal-neutral-bg);
+}
+
+.ux-chip--active {
+  background: color-mix(in srgb, var(--branch-accent, #ec4899) 13%, var(--atmo-card-bg));
+  border-color: color-mix(in srgb, var(--branch-accent, #ec4899) 32%, var(--atmo-hairline));
+  color: var(--text-primary);
+}
+
+/* Airy Editorial Data Tables (quiet hairlines, calm hover) */
+.table-wrapper {
+  border: 1px solid var(--atmo-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--atmo-card-bg);
+  box-shadow: var(--atmo-card-shadow);
+}
+
+.data-table caption {
+  border-bottom: 1px solid var(--atmo-hairline-faint);
+  background: var(--atmo-recessed-inline);
+}
+
+.data-table th {
+  border-bottom: 1px solid var(--atmo-hairline);
+}
+
+.data-table td,
+.data-table tbody th {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--atmo-hairline-faint);
+}
+
+.data-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--branch-accent, #ec4899) 4.5%, var(--bg-hover));
+}
+
+.data-table tbody tr:hover th {
+  background: color-mix(in srgb, var(--branch-accent, #ec4899) 5.5%, var(--bg-table-sticky));
+}
+
+/* Pillar Proportion Bar — crisp smooth jewel segments */
+.ux-pillar-bar {
+  height: 9px;
+  background: var(--atmo-recessed-bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+:root[data-theme='light'] .ux-pillar-bar {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+/* Form Inputs — soft quiet borders, crisp planet-tinted focus */
+.ui-input,
+.ui-select,
+.ui-textarea {
+  border-color: var(--atmo-hairline);
+}
+
+.ui-input:hover,
+.ui-select:hover,
+.ui-textarea:hover {
+  border-color: var(--atmo-hairline-hover);
+}
+
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus {
+  border-color: color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 52%, var(--atmo-hairline-hover));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--branch-accent, var(--accent-primary)) 14%, transparent);
+}
+
+/* Refined Buttons — tactile Apple/Linear specular polish */
+.ui-btn--primary {
+  box-shadow:
+    0 6px 20px -6px rgba(236, 72, 153, 0.42),
+    0 2px 6px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.ui-btn--primary:hover:not(:disabled) {
+  box-shadow:
+    0 10px 26px -6px rgba(236, 72, 153, 0.5),
+    0 3px 10px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.ui-btn--secondary {
+  border-color: var(--atmo-hairline);
+  box-shadow: var(--atmo-specular-soft);
+}
+
+.ui-btn--secondary:hover:not(:disabled) {
+  border-color: var(--atmo-hairline-hover);
+}
+
+.ui-btn--outline {
+  border-color: var(--atmo-hairline);
+}
+
+.ui-btn--outline:hover:not(:disabled) {
+  border-color: var(--atmo-hairline-hover);
+}
+
+/* ============================================================================
+ * COLOR RESTRAINT — Signal-Only Badges (Zero Rainbow Soup!)
+ * Emerald = Growth/Positive | Warm Gold = Viral Outliers/Hooks |
+ * Coral-Rose = Alerts/Rivals | Quiet Neutral = Metadata
+ * ============================================================================ */
+
+.ui-badge {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ui-badge__dot {
+  box-shadow: 0 0 4px color-mix(in srgb, currentColor 42%, transparent);
+}
+
+.ui-badge--neutral {
+  background: var(--atmo-signal-neutral-bg);
+  border-color: var(--atmo-signal-neutral-border);
+  color: var(--atmo-signal-neutral-ink);
+}
+
+.ui-badge--brand {
+  background: color-mix(in srgb, var(--branch-accent, #ec4899) 10%, transparent);
+  border-color: color-mix(in srgb, var(--branch-accent, #ec4899) 20%, transparent);
+  color: var(--branch-accent-ink);
+}
+
+.ui-badge--info {
+  background: var(--atmo-signal-neutral-bg);
+  border-color: var(--atmo-hairline);
+  color: var(--text-secondary);
+}
+
+.ui-badge--success {
+  background: var(--atmo-signal-emerald-bg);
+  border-color: var(--atmo-signal-emerald-border);
+  color: var(--atmo-signal-emerald-ink);
+}
+
+.ui-badge--warning,
+.ui-badge--viral {
+  background: var(--atmo-signal-gold-bg);
+  border-color: var(--atmo-signal-gold-border);
+  color: var(--atmo-signal-gold-ink);
+}
+
+.ui-badge--danger {
+  background: var(--atmo-signal-coral-bg);
+  border-color: var(--atmo-signal-coral-border);
+  color: var(--atmo-signal-coral-ink);
+}
+
+/* ============================================================================
+ * LAYER 3 — Quiet Context Strips & Luminous Frosted-Glass Modals
+ * (.ux-sub-ribbon, .ux-stat-ribbon, .ux-stage-pill, dialog.ui-dialog)
+ * ============================================================================ */
+
+/* Recessed calm secondary stat strip — NO hard box border competing with Layer 1 */
+.ux-sub-ribbon,
+.ux-stat-ribbon {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--atmo-recessed-bg);
+  padding: 16px 22px;
+  gap: 18px;
+}
+
+.ux-sub-ribbon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+/* When nested directly inside Layer 1 .ux-hero, recede smoothly into a quiet footer band */
+.ux-hero .ux-sub-ribbon,
+.ux-hero .ux-stat-ribbon {
+  border-top: 1px solid var(--atmo-hairline-faint);
+  border-radius: var(--radius-md);
+  background: var(--atmo-recessed-inline);
+  padding: 16px 20px;
+}
+
+.ux-sub-ribbon__item,
+.ux-stat-ribbon__item {
+  border-left: 1px solid var(--atmo-hairline-faint);
+  padding-left: 18px;
+}
+
+.ux-sub-ribbon__item:first-child,
+.ux-stat-ribbon__item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+/* Drafts Pipeline Stage Pills — calm recessed counters instead of neon bars */
+.ux-stage-pill {
+  background: var(--atmo-recessed-bg);
+  border: 1px solid var(--atmo-hairline-faint);
+  border-top: 1px solid color-mix(in srgb, var(--stage-accent, var(--atmo-hairline)) 48%, transparent);
+  transition:
+    border-color 180ms var(--atmo-ease);
+}
+
+.ux-stage-pill:hover {
+  background: var(--atmo-card-bg);
+  border-color: var(--atmo-hairline);
+}
+
+/* Empty States — serene gallery framing */
+.ui-empty-state {
+  background: var(--atmo-recessed-bg);
+  border: 1px dashed var(--atmo-hairline-hover);
+  box-shadow: none;
+}
+
+/* Focused Layer 3 Modals — Luminous Frosted Glass + Crisp Entrance Motion */
+@keyframes atmo-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.978);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes atmo-backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+dialog.ui-dialog {
+  background:
+    radial-gradient(
+      70% 42% at 14% 0%,
+      color-mix(in srgb, var(--branch-accent, #ec4899) 7%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--atmo-dialog-bg);
+  backdrop-filter: blur(32px) saturate(165%);
+  -webkit-backdrop-filter: blur(32px) saturate(165%);
+  border: 1px solid var(--atmo-dialog-border);
+  box-shadow: var(--atmo-dialog-shadow);
+}
+
+:root[data-theme='light'] dialog.ui-dialog {
+  background:
+    radial-gradient(
+      62% 38% at 10% 0%,
+      color-mix(in srgb, var(--branch-accent, #60a5fa) 10%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      52% 36% at 92% 4%,
+      rgba(196, 181, 253, 0.14) 0%,
+      transparent 72%
+    ),
+    var(--atmo-dialog-bg);
+}
+
+dialog.ui-dialog[open] {
+  animation: atmo-dialog-enter 260ms var(--atmo-spring);
+}
+
+dialog.ui-dialog::backdrop {
+  background: var(--atmo-dialog-backdrop);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  animation: atmo-backdrop-fade 220ms var(--atmo-ease);
+}
+
+.ui-dialog__header {
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--atmo-hairline-faint);
+}
+
+.ui-dialog__close {
+  border-color: var(--atmo-hairline);
+}
+
+.ui-dialog__body {
+  padding: 22px 26px;
+}
+
+.ui-dialog__footer {
+  padding: 16px 26px;
+  border-top: 1px solid var(--atmo-hairline-faint);
+  background: var(--atmo-recessed-inline);
+}
+
+.ui-toast {
+  background: var(--atmo-dialog-bg);
+  border-color: var(--atmo-dialog-border);
+  box-shadow: var(--atmo-dialog-shadow);
+}
+
+/* ============================================================================
+ * Recharts Gallery Polish (calm axes, subtle grid, frosted tooltip)
+ * ============================================================================ */
+
+.recharts-cartesian-grid line {
+  stroke: var(--atmo-hairline-faint);
+}
+
+.recharts-default-tooltip {
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: var(--atmo-card-shadow-hover) !important;
+  border-color: var(--atmo-hairline-hover) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* ============================================================================
+ * Responsive Breathing Room & Reduced-Motion Respect
+ * ============================================================================ */
+
+@media (max-width: 1080px) {
+  .workspace-header {
+    padding: 14px 20px;
+  }
+
+  .workspace-scroll {
+    padding: 24px 22px 40px;
+  }
+
+  .ux-hero {
+    padding: 22px 24px;
+  }
+
+  .ux-sub-ribbon,
+  .ux-stat-ribbon {
+    padding: 14px 16px;
+  }
+
+  .ux-sub-ribbon__item:nth-child(3),
+  .ux-stat-ribbon__item:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --space-layer: 24px;
+    --space-card: 18px;
+  }
+
+  .workspace-scroll {
+    padding: 18px 14px 32px;
+  }
+
+  .ux-hero {
+    padding: 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.ui-dialog[open],
+  dialog.ui-dialog::backdrop {
+    animation: none !important;
+  }
+
+  .ux-card--interactive:hover,
+  .ui-card--interactive:hover,
+  .ui-metric-tile:hover,
+  .ui-btn--primary:hover:not(:disabled),
+  .ui-btn--secondary:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
