@@ -448,11 +448,19 @@ async function upsertAccountFromMetaD1(
   const displayName = profile.name || handle;
   const bio = profile.biography || '';
 
-  await runSql(
-    db,
-    `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, updated_at = ? WHERE id = 1`,
-    [token, profile.id, now]
-  );
+  if (metaRes.apiHost === 'facebook_graph') {
+    await runSql(
+      db,
+      `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, meta_business_account_id = ?, updated_at = ? WHERE id = 1`,
+      [token, profile.id, profile.id, now]
+    );
+  } else {
+    await runSql(
+      db,
+      `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, updated_at = ? WHERE id = 1`,
+      [token, profile.id, now]
+    );
+  }
 
   const existing = await queryFirst<DbRow>(
     db,

@@ -83,10 +83,16 @@ export async function upsertAccountFromMeta(
   const displayName = profile.name || handle;
   const bio = profile.biography || '';
 
-  // Also persist latest Meta token in app_settings so Sync & Settings stay in sync
-  db.prepare(
-    `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, updated_at = ? WHERE id = 1`
-  ).run(token, profile.id, now);
+  // Also persist latest Meta token in app_settings so Sync, Settings & Competitor Business Discovery stay in sync
+  if (metaRes.apiHost === 'facebook_graph') {
+    db.prepare(
+      `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, meta_business_account_id = ?, updated_at = ? WHERE id = 1`
+    ).run(token, profile.id, profile.id, now);
+  } else {
+    db.prepare(
+      `UPDATE app_settings SET meta_access_token = ?, meta_ig_user_id = ?, updated_at = ? WHERE id = 1`
+    ).run(token, profile.id, now);
+  }
 
   const existing = (db
     .prepare('SELECT * FROM accounts WHERE meta_ig_user_id = ? OR handle = ?')

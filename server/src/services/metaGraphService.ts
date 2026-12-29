@@ -198,47 +198,206 @@ function extractFirstLineHook(caption: string): string {
   return firstLine.length > 120 ? `${firstLine.slice(0, 117)}...` : firstLine;
 }
 
-export async function testMetaToken(accessToken: string): Promise<MetaTokenTestResult> {
+interface RawMetaProfileResponse {
+  id?: string;
+  username?: string;
+  name?: string;
+  biography?: string;
+  followers_count?: number;
+  follows_count?: number;
+  media_count?: number;
+  profile_picture_url?: string;
+}
+
+interface RawFbAccountsResponse {
+  data?: Array<{
+    id?: string;
+    name?: string;
+    instagram_business_account?: RawMetaProfileResponse;
+  }>;
+}
+
+export type MetaApiHost = 'instagram_graph' | 'facebook_graph';
+
+function isFacebookGraphToken(token: string): boolean {
+  return /^EA/i.test(token.trim());
+}
+
+function toMetaProfilePayload(p: RawMetaProfileResponse): MetaProfilePayload {
+  return {
+    id: String(p.id || ''),
+    username: normalizeHandle(String(p.username || 'creator')),
+    name: String(p.name || p.username || 'Instagram Creator'),
+    biography: String(p.biography || ''),
+    followersCount: Number(p.followers_count || 0),
+    followingCount: Number(p.follows_count || 0),
+    mediaCount: Number(p.media_count || 0),
+    profilePictureUrl: p.profile_picture_url ? String(p.profile_picture_url) : null,
+  };
+}
+
+async function resolveMetaProfileAndHost(
+  accessToken: string,
+  igUserId?: string | null
+): Promise<{
+  ok: boolean;
+  graphBase: string;
+  apiHost: MetaApiHost;
+  profile?: MetaProfilePayload;
+  error?: string;
+}> {
+  const trimmed = accessToken.trim();
+  const cleanIgId = igUserId?.trim() || '';
+  const profileFields =
+    'id,username,name,biography,followers_count,follows_count,media_count,profile_picture_url';
+
+  const tryDirectProfile = async (base: string, node: string) => {
+    const url = `${base}/${encodeURIComponent(node)}?fields=${encodeURIComponent(
+      profileFields
+    )}&access_token=${encodeURIComponent(trimmed)}`;
+    return graphGetJson<RawMetaProfileResponse>(url);
+  };
+
+  const tryFacebookMeAccounts = async () => {
+    const fields = `id,name,instagram_business_account{${profileFields}}`;
+    const url = `${FB_GRAPH_BASE}/me/accounts?fields=${encodeURIComponent(
+      fields
+    )}&access_token=${encodeURIComponent(trimmed)}`;
+    const res = await graphGetJson<RawFbAccountsResponse>(url);
+    if (!res.ok || !res.data?.data) {
+      return { ok: false as const, error: res.error };
+    }
+    const pageWithIg = res.data.data.find((page) => Boolean(page.instagram_business_account?.id));
+    if (!pageWithIg?.instagram_business_account?.id) {
+      return {
+        ok: false as const,
+        error:
+          'No linked Instagram Business/Creator account found on /me/accounts. Paste your Instagram User ID (e.g. 178414...) alongside this EAA token.',
+      };
+    }
+    return {
+      ok: true as const,
+      profile: toMetaProfilePayload(pageWithIg.instagram_business_account),
+    };
+  };
+
+  if (isFacebookGraphToken(trimmed)) {
+    let lastError: string | undefined;
+
+    if (cleanIgId) {
+      const fbDirect = await tryDirectProfile(FB_GRAPH_BASE, cleanIgId);
+      if (fbDirect.ok && fbDirect.data?.id) {
+        return {
+          ok: true,
+          graphBase: FB_GRAPH_BASE,
+          apiHost: 'facebook_graph',
+          profile: toMetaProfilePayload(fbDirect.data),
+        };
+      }
+      lastError = fbDirect.error;
+    }
+
+    const fbAccounts = await tryFacebookMeAccounts();
+    if (fbAccounts.ok) {
+      return {
+        ok: true,
+        graphBase: FB_GRAPH_BASE,
+        apiHost: 'facebook_graph',
+        profile: fbAccounts.profile,
+      };
+    }
+    lastError = lastError || fbAccounts.error;
+
+    // Fallback: some Meta App Dashboard setups issue an EAA-prefixed token accepted by graph.instagram.com
+    const igFallback = await tryDirectProfile(IG_GRAPH_BASE, cleanIgId || 'me');
+    if (igFallback.ok && igFallback.data?.id) {
+      return {
+        ok: true,
+        graphBase: IG_GRAPH_BASE,
+        apiHost: 'instagram_graph',
+        profile: toMetaProfilePayload(igFallback.data),
+      };
+    }
+
+    return {
+      ok: false,
+      graphBase: FB_GRAPH_BASE,
+      apiHost: 'facebook_graph',
+      error:
+        lastError ||
+        igFallback.error ||
+        'Could not load Instagram profile with this EAA token. Paste your Instagram ID (shown under your handle in Meta, e.g. 178414...) and retry.',
+    };
+  }
+
+  // Instagram Login token (IGAA...)
+  const igDirect = await tryDirectProfile(IG_GRAPH_BASE, cleanIgId || 'me');
+  if (igDirect.ok && igDirect.data?.id) {
+    return {
+      ok: true,
+      graphBase: IG_GRAPH_BASE,
+      apiHost: 'instagram_graph',
+      profile: toMetaProfilePayload(igDirect.data),
+    };
+  }
+
+  if (cleanIgId) {
+    const fbFallback = await tryDirectProfile(FB_GRAPH_BASE, cleanIgId);
+    if (fbFallback.ok && fbFallback.data?.id) {
+      return {
+        ok: true,
+        graphBase: FB_GRAPH_BASE,
+        apiHost: 'facebook_graph',
+        profile: toMetaProfilePayload(fbFallback.data),
+      };
+    }
+  }
+
+  return {
+    ok: false,
+    graphBase: IG_GRAPH_BASE,
+    apiHost: 'instagram_graph',
+    error: igDirect.error || 'Unable to verify token with Meta Instagram Graph API.',
+  };
+}
+
+export async function testMetaToken(
+  accessToken: string,
+  igUserId?: string | null
+): Promise<MetaTokenTestResult> {
   const trimmed = accessToken.trim();
   if (!trimmed) {
     return {
       ok: false,
       error: 'Access token is empty.',
       guidance:
-        'Paste an Instagram Professional (Creator/Business) User Access Token with instagram_business_basic and instagram_business_manage_insights scopes.',
+        'Paste an Instagram Professional (Creator/Business) Access Token (IGAA... or EAA...).',
     };
   }
 
-  const fields = 'id,username,name,followers_count,media_count';
-  const url = `${IG_GRAPH_BASE}/me?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(trimmed)}`;
-  const res = await graphGetJson<{
-    id?: string;
-    username?: string;
-    name?: string;
-    followers_count?: number;
-    media_count?: number;
-  }>(url);
-
-  if (!res.ok || !res.data?.id) {
+  const resolved = await resolveMetaProfileAndHost(trimmed, igUserId);
+  if (!resolved.ok || !resolved.profile) {
     return {
       ok: false,
-      error: res.error || 'Unable to verify token with Meta Instagram Graph API.',
+      error: resolved.error || 'Unable to verify token with Meta Graph API.',
       guidance:
-        'Ensure your Instagram account is switched to Creator or Business mode and your Meta App token includes instagram_business_basic and instagram_business_manage_insights.',
+        'Ensure your Instagram account is switched to Creator or Business mode. For EAA... Business tokens, also include your Instagram User ID (e.g. 178414...).',
     };
   }
 
   return {
     ok: true,
     account: {
-      id: String(res.data.id),
-      username: String(res.data.username || ''),
-      name: res.data.name ? String(res.data.name) : undefined,
-      followersCount:
-        typeof res.data.followers_count === 'number' ? res.data.followers_count : undefined,
-      mediaCount: typeof res.data.media_count === 'number' ? res.data.media_count : undefined,
+      id: resolved.profile.id,
+      username: resolved.profile.username,
+      name: resolved.profile.name || undefined,
+      followersCount: resolved.profile.followersCount,
+      mediaCount: resolved.profile.mediaCount,
     },
-    guidance: 'Connected to official Meta Instagram Graph API v22.0.',
+    guidance:
+      resolved.apiHost === 'facebook_graph'
+        ? 'Connected via Meta Business Graph API v22.0 (supports Private Insights + Competitor Business Discovery).'
+        : 'Connected via official Meta Instagram Graph API v22.0.',
   };
 }
 
@@ -261,6 +420,7 @@ interface RawInsightEntry {
 }
 
 async function fetchMediaInsightsWithFallback(
+  graphBase: string,
   mediaId: string,
   accessToken: string
 ): Promise<Record<string, number>> {
@@ -276,10 +436,21 @@ async function fetchMediaInsightsWithFallback(
     'ig_reels_video_view_total_time',
   ];
 
+  const playsMetrics = [
+    'plays',
+    'reach',
+    'saved',
+    'shares',
+    'likes',
+    'comments',
+    'total_interactions',
+    'ig_reels_avg_watch_time',
+  ];
+
   const fallbackMetrics = ['reach', 'saved', 'shares', 'likes', 'comments', 'total_interactions'];
 
   const attempt = async (metrics: string[]): Promise<Record<string, number> | null> => {
-    const url = `${IG_GRAPH_BASE}/${encodeURIComponent(mediaId)}/insights?metric=${encodeURIComponent(
+    const url = `${graphBase}/${encodeURIComponent(mediaId)}/insights?metric=${encodeURIComponent(
       metrics.join(',')
     )}&access_token=${encodeURIComponent(accessToken)}`;
     const res = await graphGetJson<{ data?: RawInsightEntry[] }>(url);
@@ -297,6 +468,9 @@ async function fetchMediaInsightsWithFallback(
   const full = await attempt(fullMetrics);
   if (full) return full;
 
+  const plays = await attempt(playsMetrics);
+  if (plays) return plays;
+
   const basic = await attempt(fallbackMetrics);
   if (basic) return basic;
 
@@ -308,6 +482,7 @@ export async function fetchOwnProfileAndReels(
   igUserId?: string | null
 ): Promise<{
   ok: boolean;
+  apiHost?: MetaApiHost;
   profile?: MetaProfilePayload;
   reels: MetaReelPayload[];
   warnings: string[];
@@ -319,48 +494,21 @@ export async function fetchOwnProfileAndReels(
     return { ok: false, reels: [], warnings, error: 'Missing Meta access token.' };
   }
 
-  const targetNode = igUserId && igUserId.trim() ? encodeURIComponent(igUserId.trim()) : 'me';
-  const profileFields =
-    'id,username,name,biography,followers_count,follows_count,media_count,profile_picture_url';
-  const profileUrl = `${IG_GRAPH_BASE}/${targetNode}?fields=${encodeURIComponent(
-    profileFields
-  )}&access_token=${encodeURIComponent(trimmed)}`;
-
-  const profileRes = await graphGetJson<{
-    id?: string;
-    username?: string;
-    name?: string;
-    biography?: string;
-    followers_count?: number;
-    follows_count?: number;
-    media_count?: number;
-    profile_picture_url?: string;
-  }>(profileUrl);
-
-  if (!profileRes.ok || !profileRes.data?.id) {
+  const resolved = await resolveMetaProfileAndHost(trimmed, igUserId);
+  if (!resolved.ok || !resolved.profile) {
     return {
       ok: false,
       reels: [],
       warnings,
-      error: profileRes.error || 'Could not load Instagram profile from Meta Graph API.',
+      error: resolved.error || 'Could not load Instagram profile from Meta Graph API.',
     };
   }
 
-  const p = profileRes.data;
-  const profile: MetaProfilePayload = {
-    id: String(p.id),
-    username: normalizeHandle(String(p.username || 'creator')),
-    name: String(p.name || p.username || 'Instagram Creator'),
-    biography: String(p.biography || ''),
-    followersCount: Number(p.followers_count || 0),
-    followingCount: Number(p.follows_count || 0),
-    mediaCount: Number(p.media_count || 0),
-    profilePictureUrl: p.profile_picture_url ? String(p.profile_picture_url) : null,
-  };
+  const { graphBase, apiHost, profile } = resolved;
 
   const mediaFields =
     'id,caption,permalink,timestamp,media_type,media_product_type,thumbnail_url,media_url,like_count,comments_count';
-  const mediaUrl = `${IG_GRAPH_BASE}/${encodeURIComponent(
+  const mediaUrl = `${graphBase}/${encodeURIComponent(
     profile.id
   )}/media?fields=${encodeURIComponent(mediaFields)}&limit=15&access_token=${encodeURIComponent(
     trimmed
@@ -369,7 +517,7 @@ export async function fetchOwnProfileAndReels(
   const mediaRes = await graphGetJson<{ data?: RawIgMedia[] }>(mediaUrl);
   if (!mediaRes.ok) {
     warnings.push(`Profile loaded, but media list failed: ${mediaRes.error || 'unknown error'}`);
-    return { ok: true, profile, reels: [], warnings };
+    return { ok: true, apiHost, profile, reels: [], warnings };
   }
 
   const rawItems = mediaRes.data?.data || [];
@@ -377,12 +525,12 @@ export async function fetchOwnProfileAndReels(
   let insightMissCount = 0;
 
   for (const item of rawItems) {
-    const insights = await fetchMediaInsightsWithFallback(item.id, trimmed);
+    const insights = await fetchMediaInsightsWithFallback(graphBase, item.id, trimmed);
     if (Object.keys(insights).length === 0) {
       insightMissCount += 1;
     }
     const caption = String(item.caption || '');
-    const views = Number(insights.views ?? insights.reach ?? 0);
+    const views = Number(insights.views ?? insights.plays ?? insights.reach ?? 0);
     const reach = Number(insights.reach ?? views);
     const likes = Number(insights.likes ?? item.like_count ?? 0);
     const comments = Number(insights.comments ?? item.comments_count ?? 0);
@@ -418,7 +566,7 @@ export async function fetchOwnProfileAndReels(
     );
   }
 
-  return { ok: true, profile, reels, warnings };
+  return { ok: true, apiHost, profile, reels, warnings };
 }
 
 export async function fetchBusinessDiscoveryCompetitor(
